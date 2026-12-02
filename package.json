@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"version": "node version-bump.mjs && git add manifest.json versions.json",
+		"version": "node version-bump.mjs",
 		"typecheck": "tsc --noEmit -p tsconfig.json --skipLibCheck && tsc --noEmit -p tsconfig.strict.json",
 		"lint": "eslint src/core tests tools vitest.config.ts --no-error-on-unmatched-pattern --max-warnings 0 && prettier --check src/core tests tools vitest.config.ts && vite-node tools/lint/run.ts",
 		"test": "vitest run tests/unit tests/tooling",
