@@ -10,11 +10,9 @@ the Obsidian plugin "Webpage HTML Export". It exports notes of a vault as a
 static website. The fork is based on upstream 1.9.2 (`78c973d`); its first
 release is 1.10.0 (2026-10-31, `releases/`).
 
-The fork exists to export the chosen parts of the author's vault
-`/Users/jollyorc/SynologyDrive/Obsidian Vaults/RoA Vault/Raiders of Arismyth Rules` (path
-checked 2026-12-02; earlier homes under `Documents/` and
-`SynologyDrive/RoA Vault/` no longer exist) completely and
-without freezing to <https://roa.5f9.de>. Upstream's export froze Obsidian
+The fork exists to export the chosen parts of the author's vault (its
+local path is kept outside this repository, in the git-ignored
+`CLAUDE.local.md`) completely and without freezing to <https://roa.5f9.de>. Upstream's export froze Obsidian
 and dropped embedded content in that vault; US-002 replaced the reading-view
 render with an off-screen `MarkdownRenderer.render` path. The vault also uses
 content other plugins draw (`text-mapper`, Leaflet, Excalidraw, Dataview,
