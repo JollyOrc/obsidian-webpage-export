@@ -32,7 +32,8 @@
 ## Development dependencies (from upstream, at the fork point)
 
 `esbuild`, `typescript`, `obsidian`, `obsidian-dataview`, `electron`,
-`eslint` with `typescript-eslint`, `tslib`, type packages. No test runner.
+`eslint` with `typescript-eslint`, `tslib`, type packages. Upstream has no
+test runner; this fork adds one (next section).
 
 ## Test tooling (US-001, added 2026-10-30)
 

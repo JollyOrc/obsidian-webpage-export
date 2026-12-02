@@ -11,9 +11,9 @@ static website. The fork is based on upstream 1.9.2 (`78c973d`); its first
 release is 1.10.0 (2026-10-31, `releases/`).
 
 The fork exists to export the chosen parts of the author's vault
-`/Users/jollyorc/SynologyDrive/RoA Vault/Raiders of Arismyth Rules` (path
-confirmed by the user 2026-11-10; the earlier path under `Documents/` no
-longer exists) completely and
+`/Users/jollyorc/SynologyDrive/Obsidian Vaults/RoA Vault/Raiders of Arismyth Rules` (path
+checked 2026-12-02; earlier homes under `Documents/` and
+`SynologyDrive/RoA Vault/` no longer exist) completely and
 without freezing to <https://roa.5f9.de>. Upstream's export froze Obsidian
 and dropped embedded content in that vault; US-002 replaced the reading-view
 render with an off-screen `MarkdownRenderer.render` path. The vault also uses
@@ -24,7 +24,8 @@ Rendering `text-mapper` blocks to static SVG (reusing
 2026-10-31).
 
 The development process, the SCARs and the init.d state are shared with the
-sibling plugins `../Obsidian2Typst` and `../ObsidianVaultCompiler`. Code
+sibling plugins `../Obsidian2Typst`, `../ObsidianVaultCompiler` and
+`../GameCardCreator`. Code
 reused from other projects is listed in `docs/technical/dependencies.md` with
 its origin, and keeps its documented transforms (SCAR-001).
 
@@ -40,7 +41,7 @@ vault `tests/fixtures/vault/` (US-001; changed only through its generator).
 
 The development process (steps 0 to 4), code style, function headers, agent
 rules 1 to 15, documentation maintenance and versioning are shared with the
-two sibling plugins and live in the SCARs repository:
+three sibling plugins and live in the SCARs repository:
 
 @scars/AGENT-RULES.md
 
@@ -49,7 +50,7 @@ What follows is specific to this project and refines the shared rules.
 Shared knowledge about Obsidian plugins (API findings and pitfalls, past
 problems, tooling, and the **preferred UI standard**) lives in
 <https://github.com/JollyOrc/ObsidianKnowledge> (local clone
-`~/Documents/ObsidianKnowledge`). Read the files that touch the work at
+`~/Documents/Gits/ObsidianKnowledge`). Read the files that touch the work at
 step 0; a new or changed screen, dialog, menu or notice follows its
 `ui-standard.md`. A fact about Obsidian learned here goes there; a general
 failure mode goes to a SCAR.
@@ -66,7 +67,7 @@ failure mode goes to a SCAR.
   requests. Tickets use the form `.github/ISSUE_TEMPLATE/ticket.yml` and carry
   the label `ticket` and one label per story (`US-NNN`); backlog topics carry
   `backlog`. Upstream issues stay upstream.
-- `scars/GATES.md` — the SCAR gate table, shared by the three plugins.
+- `scars/GATES.md` — the SCAR gate table, shared by the four plugins.
 - `docs/technical/dependencies.md` — dependencies, build requirements, reused
   code.
 - `docs/technical/tests.md` — quality gates and required tests.
