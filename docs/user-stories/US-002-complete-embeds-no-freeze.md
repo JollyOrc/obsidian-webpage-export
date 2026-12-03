@@ -2,7 +2,8 @@
 
 **Status:** Done (2026-10-31; M10 passed). Amendment 1 (2026-10-31:
 detached renderer replaces the growing preview; D7–D10; Ready by the user
-2026-10-31). Before: Ready (2026-10-30; D1–D5 decided).
+2026-10-31). Before: Ready (2026-10-30; D1–D5 decided). Amendment 2
+(2026-12-03, code review PR-54: AC-16 and D11, the user's decisions).
 **Introduced:** —
 **Implemented:** 2026-10-31 (#5, #6, #8, #9; manual check M10, #10)
 **Supersedes:** —
@@ -306,6 +307,20 @@ AC-11 to AC-15.*
   elements in both outputs, i.e. not converted by either), the folded
   callout — G2 measures each or states it as not measured.*
 
+- **AC-16 — A fallback nobody asked for is reported.** *(Amendment 2,
+  2026-12-03, user decision.)* When a note goes to the fallback renderer
+  although `useFallbackRenderer` is off (the reading view has no
+  `rerender`), the export log gets one warning per note, naming its path:
+  `Rendered with the fallback renderer (the reading view cannot
+  re-render): Composed/Big Page.md`. With `useFallbackRenderer: true` there
+  is no such warning (the user chose the fallback; the console line stays),
+  and on the main path none. *Not measured: whether Obsidian 1.14.5 ever
+  gives a reading view without `rerender`; the fixture never does (AC-3's
+  runs all take the main path). So the rule is tested on the decision
+  function for all four combinations, by a source check that the warning
+  is logged with the note's path, and by the AC-3 and AC-6 runs (no
+  warning on either).*
+
 ---
 
 ## Decisions
@@ -333,6 +348,19 @@ AC-11 to AC-15.*
 - **D9** The option `maxPreviewHeight` is removed (never released).
 - **D10** An embedded note's frontmatter is removed from the embed; the
   page's own frontmatter moves as upstream.
+
+2026-12-03 (amendment 2, code review PR-54):
+
+- **D11** Of the steps the review called copied between the fallback and
+  the detached path, only the title-and-icon step, the closing steps around
+  it (keep only the sizer's content when asked, append to the container)
+  and the mermaid load are identical; each becomes one function both paths
+  call, and no page changes. The Dataview and canvas steps differ between
+  the paths (the fallback renders the first Dataview block per section and
+  drops an empty canvas at once; the detached path renders every block and
+  waits up to 1 000 ms per canvas) and stay as they are: unifying them would
+  change the fallback's output (AC-6) and move upstream's code further from
+  upstream.
 
 ---
 
@@ -384,3 +412,4 @@ AC-11 to AC-15.*
 - [#8](https://github.com/JollyOrc/obsidian-webpage-export/issues/8) — amendment 1, core: section wrappers, preview marks, frontmatter choice (AC-11 to AC-14)
 - [#9](https://github.com/JollyOrc/obsidian-webpage-export/issues/9) — amendment 1, render path: detached renderer, growth and `maxPreviewHeight` removed, frontmatter scope (AC-1 to AC-4, AC-6, AC-7, AC-9, AC-10, AC-15)
 - [#10](https://github.com/JollyOrc/obsidian-webpage-export/issues/10) — amendment 1, manual check M10 (AC-8; replaces M05 for AC-8, #7 closed when M10 passes)
+- [#18](https://github.com/JollyOrc/obsidian-webpage-export/issues/18) — amendment 2: warning for an unasked fallback; shared title step and mermaid load (AC-16, D11; AC-6, AC-15 unchanged)

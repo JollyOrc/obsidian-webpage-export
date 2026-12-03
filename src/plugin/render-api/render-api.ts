@@ -17,6 +17,7 @@ import { wrapSections } from "src/core/render/sections";
 import { addPreviewMarks, documentClass, SubpathKind } from "src/core/render/marks";
 import { pageFrontmatter, removeEmbedFrontmatter } from "src/core/render/frontmatter";
 import { decideCopy, hasOutput, LIMIT_MS, unfinishedWarning, type CopyDecision } from "src/core/render/blocks";
+import { unaskedFallbackWarning } from "src/core/render/fallback";
 
 export namespace MarkdownRendererAPI {
 	export const viewableMediaExtensions = ["png", "jpg", "jpeg", "svg", "gif", "bmp", "ico", "mp4", "mov", "avi", "webm", "mpeg", "mp3", "wav", "ogg", "aac", "pdf", "html", "htm", "json", "txt", "yaml"];
@@ -257,6 +258,45 @@ export namespace _MarkdownRendererInternal {
 		return html;
 	}
 
+	/**
+	 * US-002 | AC-15, D11 (amendment 2): Loads mermaid when it is not loaded,
+	 * as upstream did at the start of both render paths. Shared by the fallback
+	 * and the detached path, so the step exists once.
+	 */
+	async function ensureMermaid() {
+		// @ts-ignore
+		if (!window.mermaid) {
+			await loadMermaid();
+		}
+	}
+
+	/**
+	 * US-002 | AC-15, D11 (amendment 2): The closing steps of both render
+	 * paths, as upstream ran them, in this order: when
+	 * `createDocumentContainer` is false, replace the document element's markup
+	 * by the sizer's content; append the document element to
+	 * `options.container`; with `unifyTitleFormat`, add the note's title and
+	 * icon (`addTitle`) to the container, or to the document element when there
+	 * is no container. Returns `newMarkdownEl`, as both paths did.
+	 */
+	async function finishPage(file: TFile, newMarkdownEl: HTMLElement, newSizerEl: HTMLElement, options: MarkdownRendererOptions): Promise<HTMLElement> {
+		// if we aren't keeping the view element then only keep the content of the sizer element
+		if (options.createDocumentContainer === false) {
+			newMarkdownEl.outerHTML = newSizerEl.innerHTML;
+		}
+
+		options.container?.appendChild(newMarkdownEl);
+
+		if (options.unifyTitleFormat) {
+			const title = await _MarkdownRendererInternal.getTitleForFile(file);
+			const icon = await _MarkdownRendererInternal.getIconForFile(file);
+			const iconSVG = (await MarkdownRendererAPI.renderMarkdownSimple(icon.icon)) ?? icon.icon;
+			_MarkdownRendererInternal.addTitle(options.container ?? newMarkdownEl, title.title, title.isDefault, iconSVG, icon.isDefault, file, options);
+		}
+
+		return newMarkdownEl;
+	}
+
 	async function renderMarkdownViewFallback(preview: MarkdownPreviewView, options: MarkdownRendererOptions): Promise<HTMLElement | undefined> {
 		preview.load();
 		// @ts-ignore
@@ -271,10 +311,7 @@ export namespace _MarkdownRendererInternal {
 			ExportLog.error(e, "Failed to unfold or parse renderer!");
 		}
 
-		// @ts-ignore
-		if (!window.mermaid) {
-			await loadMermaid();
-		}
+		await ensureMermaid();
 
 		const sections = renderer.sections as { "rendered": boolean, "height": number, "computed": boolean, "lines": number, "lineStart": number, "lineEnd": number, "used": boolean, "highlightRanges": number, "level": number, "headingCollapsed": boolean, "shown": boolean, "usesFrontMatter": boolean, "html": string, "el": HTMLElement }[];
 
@@ -401,21 +438,7 @@ export namespace _MarkdownRendererInternal {
 			newSizerEl.before(banner);
 		}
 
-		// if we aren't keeping the view element then only keep the content of the sizer element
-		if (options.createDocumentContainer === false) {
-			newMarkdownEl.outerHTML = newSizerEl.innerHTML;
-		}
-
-		options.container?.appendChild(newMarkdownEl);
-
-		if (options.unifyTitleFormat) {
-			var title = await _MarkdownRendererInternal.getTitleForFile(preview.file);
-			var icon = await _MarkdownRendererInternal.getIconForFile(preview.file);
-			let iconSVG = await MarkdownRendererAPI.renderMarkdownSimple(icon.icon) ?? icon.icon;
-			_MarkdownRendererInternal.addTitle(options.container ?? newMarkdownEl, title.title, title.isDefault, iconSVG, icon.isDefault, preview.file, options);
-		}
-
-		return newMarkdownEl;
+		return await finishPage(preview.file, newMarkdownEl, newSizerEl, options);
 	}
 
 	/**
@@ -464,10 +487,7 @@ export namespace _MarkdownRendererInternal {
 	async function renderDetached(preview: MarkdownPreviewView, options: MarkdownRendererOptions): Promise<HTMLElement | undefined> {
 		const file = preview.file;
 
-		// @ts-ignore
-		if (!window.mermaid) {
-			await loadMermaid();
-		}
+		await ensureMermaid();
 
 		const markdown = await app.vault.cachedRead(file);
 		const host = document.body.createDiv();
@@ -546,21 +566,7 @@ export namespace _MarkdownRendererInternal {
 			}
 			wrapSections(host, newSizerEl);
 
-			// if we aren't keeping the view element then only keep the content of the sizer element
-			if (options.createDocumentContainer === false) {
-				newMarkdownEl.outerHTML = newSizerEl.innerHTML;
-			}
-
-			options.container?.appendChild(newMarkdownEl);
-
-			if (options.unifyTitleFormat) {
-				const title = await _MarkdownRendererInternal.getTitleForFile(file);
-				const icon = await _MarkdownRendererInternal.getIconForFile(file);
-				const iconSVG = (await MarkdownRendererAPI.renderMarkdownSimple(icon.icon)) ?? icon.icon;
-				_MarkdownRendererInternal.addTitle(options.container ?? newMarkdownEl, title.title, title.isDefault, iconSVG, icon.isDefault, file, options);
-			}
-
-			return newMarkdownEl;
+			return await finishPage(file, newMarkdownEl, newSizerEl, options);
 		} finally {
 			component.unload();
 			host.remove();
@@ -575,6 +581,9 @@ export namespace _MarkdownRendererInternal {
 
 		if (!preview.rerender || options.useFallbackRenderer) {
 			console.log(`Rendering ${preview.file.name} using fallback method`);
+			// US-002 AC-16: a fallback the user did not choose is reported
+			const unasked = unaskedFallbackWarning(preview.file.path, !!preview.rerender, options.useFallbackRenderer);
+			if (unasked) ExportLog.warning(unasked);
 			return renderMarkdownViewFallback(preview, options);
 		}
 

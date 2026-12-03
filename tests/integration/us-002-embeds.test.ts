@@ -14,6 +14,8 @@ const BUILD_LIMIT = 600_000;
 const THREE_RUNS = 450_000;
 const VAULT = 'tests/fixtures/vault';
 const FALLBACK = /Failed to render all sections in file .+, using fallback!/;
+/** US-002 AC-16: the warning for a fallback the user did not choose. */
+const UNASKED_FALLBACK = /^Rendered with the fallback renderer \(the reading view cannot re-render\): /;
 /** US-002 AC-12: the reading view's class list, measured for every fixture and vault note (node-insert-event aside). */
 const PREVIEW_CLASSES = [
 	'allow-fold-headings',
@@ -94,9 +96,11 @@ describe('US-002 default export (3 runs)', () => {
 
 	it('US-002 AC-3: no run uses the fallback renderer or reports sections not drawn', () => {
 		for (let i = 0; i < 3; i++) {
-			expect(warnings(base, i).filter((w) => FALLBACK.test(w) || w.includes('Not all sections drawn'))).toEqual(
-				[],
-			);
+			expect(
+				warnings(base, i).filter(
+					(w) => FALLBACK.test(w) || UNASKED_FALLBACK.test(w) || w.includes('Not all sections drawn'),
+				),
+			).toEqual([]);
 		}
 	});
 
@@ -171,6 +175,8 @@ describe('US-002 AC-6: with useFallbackRenderer: true (3 runs)', () => {
 			expect(fb.runs.every((r) => r.status === 'ok')).toBe(true);
 			expect(incomplete(fb)).toEqual([{}, {}, {}]);
 			for (let i = 0; i < 3; i++) {
+				// AC-16: the user chose the fallback, so no unasked-fallback warning
+				expect(warnings(fb, i).filter((w) => UNASKED_FALLBACK.test(w))).toEqual([]);
 				const heads = embedsOf(html(fb, i, 'Composed/Big Page.md')).filter((e) => e.type === 'heading');
 				expect(heads.filter((h) => h.text.includes('FX-LONG'))).toHaveLength(8);
 				// AC-14 holds on every path
