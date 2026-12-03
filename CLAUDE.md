@@ -93,7 +93,7 @@ SCAR-042 to 045); history keeps the old numbers, mapped in `scars/README.md`.
   vault `Raiders of Arismyth Rules` (notes, settings, `data.json`, installed
   builds) for measurements and manual checks, when Obsidian is not running
   (it overwrites `data.json`), after a snapshot with a checksum list exists
-  in `~/Downloads/roa-export-diag/`. Every change is listed with its purpose
+  in `<diagnostics folder>/`. Every change is listed with its purpose
   in the manual check that uses it, and can be undone from the snapshot
   (SCAR-018). Installed builds are compared with the fresh build (SCAR-012).
   The exporter itself still never modifies the notes it exports.

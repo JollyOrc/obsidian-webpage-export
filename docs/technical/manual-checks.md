@@ -5,6 +5,10 @@ One file per check in [manual-checks/](manual-checks/), named by its id
 place where it runs (SCAR-012), and states the content the output must show
 (SCAR-015).
 
+`<diagnostics folder>` in the checks stands for a local folder outside the
+repository that holds the snapshots, backups, builds and logs of the checks;
+its path is kept in the local state, not here.
+
 | ID | Covers | Story |
 |----|--------|-------|
 | [M01](manual-checks/M01.md) | Diagnostic export timing with build `1.9.2-diag.1` | — (G0 measurement for US-002) |
